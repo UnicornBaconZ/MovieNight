@@ -12,6 +12,7 @@ A home media setup that runs with Docker Compose.
 | Sonarr | Manages series | http://localhost:8989 |
 | Prowlarr | Manages indexers for Radarr and Sonarr | http://localhost:9696 |
 | qBittorrent | Downloads files | http://localhost:8080 |
+| Bazarr | Downloads English subtitles | http://localhost:6767 |
 
 A request goes through these steps:
 
@@ -19,7 +20,8 @@ A request goes through these steps:
 2. **Radarr** (movies) or **Sonarr** (series) searches the indexers from **Prowlarr**.
 3. **qBittorrent** downloads it into `data/downloads`.
 4. Radarr or Sonarr renames it and links it into `data/media/movies` or `data/media/shows`.
-5. **Jellyfin** scans the folder and you can watch it.
+5. **Bazarr** adds English subtitles next to the video.
+6. **Jellyfin** scans the folder and you can watch it.
 
 Only download content you have the right to download.
 
@@ -105,6 +107,21 @@ Do this in both (http://localhost:7878 and http://localhost:8989):
    Pick a quality profile and root folder, and mark each as the default server.
 
 Inside Docker, the apps reach each other by name (`jellyfin`, `radarr`, ...). Your browser uses `localhost`.
+
+### 7. Bazarr (English subtitles)
+
+1. Open http://localhost:6767. Under **Settings > General > Security**, set authentication to **Form** with a username and password.
+2. **Settings > Languages**:
+   - Add **English** to **Languages Filter**.
+   - Under **Languages Profiles**, add a profile named `English` containing only English.
+   - Under default settings, apply that profile to both series and movies.
+3. **Settings > Providers**: add at least one subtitle provider, for example OpenSubtitles.com (needs a free account).
+4. **Settings > Sonarr**: enable it, address `sonarr`, port `8989`, and the Sonarr API key.
+5. **Settings > Radarr**: enable it, address `radarr`, port `7878`, and the Radarr API key.
+
+Save on each page. The default profile only applies to titles added afterwards; for existing ones, select them in the Movies or Series list and assign the `English` profile.
+
+Bazarr only handles titles that Radarr and Sonarr know about.
 
 ## Watching on a TV
 

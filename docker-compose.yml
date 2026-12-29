@@ -82,6 +82,20 @@ services:
       - ./data/downloads:/data/downloads
     restart: unless-stopped
 
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:v1.6.3-ls378
+    container_name: bazarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Brussels
+    ports:
+      - "127.0.0.1:6767:6767"
+    volumes:
+      - bazarr-config:/config
+      - ./data:/data
+    restart: unless-stopped
+
 volumes:
   jellyfin-config:
   jellyfin-cache:
@@ -90,3 +104,4 @@ volumes:
   sonarr-config:
   prowlarr-config:
   qbittorrent-config:
+  bazarr-config:
