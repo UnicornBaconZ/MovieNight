@@ -22,7 +22,69 @@ services:
       - seerr-config:/app/config
     restart: unless-stopped
 
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "127.0.0.1:7878:7878"
+    volumes:
+      - radarr-config:/config
+      - ./media/movies:/movies
+      - ./downloads:/downloads
+    restart: unless-stopped
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "127.0.0.1:8989:8989"
+    volumes:
+      - sonarr-config:/config
+      - ./media/shows:/tv
+      - ./downloads:/downloads
+    restart: unless-stopped
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+    ports:
+      - "127.0.0.1:9696:9696"
+    volumes:
+      - prowlarr-config:/config
+    restart: unless-stopped
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Etc/UTC
+      - WEBUI_PORT=8080
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - qbittorrent-config:/config
+      - ./downloads:/downloads
+    restart: unless-stopped
+
 volumes:
   jellyfin-config:
   jellyfin-cache:
   seerr-config:
+  radarr-config:
+  sonarr-config:
+  prowlarr-config:
+  qbittorrent-config:
