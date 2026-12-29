@@ -17,8 +17,8 @@ A request goes through these steps:
 
 1. You request a title in **Seerr**.
 2. **Radarr** (movies) or **Sonarr** (series) searches the indexers from **Prowlarr**.
-3. **qBittorrent** downloads it into `downloads/`.
-4. Radarr or Sonarr renames it and puts it in `media/movies` or `media/shows`.
+3. **qBittorrent** downloads it into `data/downloads`.
+4. Radarr or Sonarr renames it and links it into `data/media/movies` or `data/media/shows`.
 5. **Jellyfin** scans the folder and you can watch it.
 
 Only download content you have the right to download.
@@ -27,12 +27,14 @@ Only download content you have the right to download.
 
 | What | Where | In git? |
 |---|---|---|
-| Movies | `media/movies` in this folder, on your computer | No |
-| Series | `media/shows` in this folder, on your computer | No |
-| Downloads | `downloads` in this folder, on your computer | No |
+| Movies | `data/media/movies` in this folder, on your computer | No |
+| Series | `data/media/shows` in this folder, on your computer | No |
+| Downloads | `data/downloads` in this folder, on your computer | No |
 | Accounts and settings | Docker volumes named `movienight_*` | No |
 
 The containers only *see* these folders. You can open them in File Explorer and drop your own video files in.
+
+Downloads and media share the `data` folder, so a finished download is hard linked into your library instead of copied and does not take double the space. Keep `data` on one NTFS drive.
 
 A clone on another computer starts empty, so repeat the installation below there.
 
@@ -61,13 +63,14 @@ docker compose up -d
    ```
 2. Sign in at http://localhost:8080 as `admin`.
 3. Set your own password under **Tools > Options > WebUI**.
+4. Under **Tools > Options > Downloads**, set **Default Save Path** to `/data/downloads` and save.
 
 ### 4. Radarr and Sonarr
 
 Do this in both (http://localhost:7878 and http://localhost:8989):
 
 1. Create a login: method **Forms (Login Page)**, authentication **Enabled**.
-2. **Settings > Media Management > Add Root Folder**: `/movies` in Radarr, `/tv` in Sonarr.
+2. **Settings > Media Management > Add Root Folder**: `/data/media/movies` in Radarr, `/data/media/shows` in Sonarr.
 3. **Settings > Download Clients > + > qBittorrent**: host `qbittorrent`, port `8080`, and your qBittorrent login.
 4. Copy the API key from **Settings > General**.
 
@@ -105,14 +108,10 @@ Inside Docker, the apps reach each other by name (`jellyfin`, `radarr`, ...). Yo
 
 ## Watching on a TV
 
-Jellyfin is only reachable from this computer by default.
+1. Find your computer's IPv4 address with `ipconfig`.
+2. In the Jellyfin app on the TV, enter `http://<that-address>:8096`.
 
-1. In `docker-compose.yml`, change `"127.0.0.1:8096:8096"` to `"8096:8096"`.
-2. Run `docker compose up -d`.
-3. Find your computer's IPv4 address with `ipconfig`.
-4. In the Jellyfin app on the TV, enter `http://<that-address>:8096`.
-
-If it does not connect, allow TCP port 8096 through Windows Firewall on private networks.
+If it does not connect, allow TCP port 8096 through Windows Firewall on private networks. The other apps are only reachable from this computer.
 
 ## Daily use
 
@@ -120,9 +119,11 @@ If it does not connect, allow TCP port 8096 through Windows Firewall on private 
 |---|---|
 | `docker compose up -d` | Start everything |
 | `docker compose stop` | Stop everything |
-| `docker compose pull` then `docker compose up -d` | Update the apps |
+| `docker compose up -d` after changing a version in `docker-compose.yml` | Update an app |
 
 Accounts and settings survive restarts and updates. **`docker compose down -v` deletes them.**
+
+App versions are pinned in `docker-compose.yml`, so every computer runs the same ones.
 
 ## Troubleshooting
 

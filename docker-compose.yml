@@ -2,20 +2,24 @@ name: movienight
 
 services:
   jellyfin:
-    image: jellyfin/jellyfin:latest
+    image: jellyfin/jellyfin:12.4
     container_name: jellyfin
     ports:
-      - "127.0.0.1:8096:8096" # this PC only; drop "127.0.0.1:" to allow other devices
+      - "8096:8096" # reachable from your network, e.g. a TV
+    environment:
+      - TZ=Europe/Brussels
     volumes:
       - jellyfin-config:/config
       - jellyfin-cache:/cache
-      - ./media:/media:ro
+      - ./data/media:/media:ro
     restart: unless-stopped
 
   seerr:
-    image: ghcr.io/seerr-team/seerr:latest
+    image: ghcr.io/seerr-team/seerr:v3.5.2
     container_name: seerr
     init: true
+    environment:
+      - TZ=Europe/Brussels
     ports:
       - "127.0.0.1:5055:5055"
     volumes:
@@ -23,42 +27,40 @@ services:
     restart: unless-stopped
 
   radarr:
-    image: lscr.io/linuxserver/radarr:latest
+    image: lscr.io/linuxserver/radarr:7.1.2.11103-ls333
     container_name: radarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=Etc/UTC
+      - TZ=Europe/Brussels
     ports:
       - "127.0.0.1:7878:7878"
     volumes:
       - radarr-config:/config
-      - ./media/movies:/movies
-      - ./downloads:/downloads
+      - ./data:/data
     restart: unless-stopped
 
   sonarr:
-    image: lscr.io/linuxserver/sonarr:latest
+    image: lscr.io/linuxserver/sonarr:4.0.20.3014-ls11
     container_name: sonarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=Etc/UTC
+      - TZ=Europe/Brussels
     ports:
       - "127.0.0.1:8989:8989"
     volumes:
       - sonarr-config:/config
-      - ./media/shows:/tv
-      - ./downloads:/downloads
+      - ./data:/data
     restart: unless-stopped
 
   prowlarr:
-    image: lscr.io/linuxserver/prowlarr:latest
+    image: lscr.io/linuxserver/prowlarr:3.2.1.5871-ls174
     container_name: prowlarr
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=Etc/UTC
+      - TZ=Europe/Brussels
     ports:
       - "127.0.0.1:9696:9696"
     volumes:
@@ -66,18 +68,18 @@ services:
     restart: unless-stopped
 
   qbittorrent:
-    image: lscr.io/linuxserver/qbittorrent:latest
+    image: lscr.io/linuxserver/qbittorrent:5.3.2_v2.1.3-ls497
     container_name: qbittorrent
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=Etc/UTC
+      - TZ=Europe/Brussels
       - WEBUI_PORT=8080
     ports:
       - "127.0.0.1:8080:8080"
     volumes:
       - qbittorrent-config:/config
-      - ./downloads:/downloads
+      - ./data/downloads:/data/downloads
     restart: unless-stopped
 
 volumes:
