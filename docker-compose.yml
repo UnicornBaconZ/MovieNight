@@ -1,0 +1,28 @@
+name: movienight
+
+services:
+  jellyfin:
+    image: jellyfin/jellyfin:latest
+    container_name: jellyfin
+    ports:
+      - "127.0.0.1:8096:8096" # this PC only; drop "127.0.0.1:" to allow other devices
+    volumes:
+      - jellyfin-config:/config
+      - jellyfin-cache:/cache
+      - ./media:/media:ro
+    restart: unless-stopped
+
+  seerr:
+    image: ghcr.io/seerr-team/seerr:latest
+    container_name: seerr
+    init: true
+    ports:
+      - "127.0.0.1:5055:5055"
+    volumes:
+      - seerr-config:/app/config
+    restart: unless-stopped
+
+volumes:
+  jellyfin-config:
+  jellyfin-cache:
+  seerr-config:
